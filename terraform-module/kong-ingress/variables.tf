@@ -27,3 +27,9 @@ variable "deletion_protection" {
   type        = bool
   default     = true
 }
+
+variable "retire" {
+  description = "Release the approved rdev resources while retaining shared infrastructure."
+  type        = bool
+  default     = false
+}

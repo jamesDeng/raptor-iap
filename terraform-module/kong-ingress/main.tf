@@ -1,4 +1,5 @@
 resource "alicloud_slb_load_balancer" "proxy" {
+  count              = var.retire ? 0 : 1
   load_balancer_name = "raptor-rdev-kong"
   address_type       = "internet"
   # Internet CLB is not subnet-bound; ACK CCM registers the owned VPC worker.
@@ -14,17 +15,21 @@ resource "alicloud_slb_load_balancer" "proxy" {
     Owner       = "kong-ingress"
   }
   lifecycle {
-    prevent_destroy = true
     # PayByCLCU reports its bandwidth ceiling; CCM adds the reuse marker.
     ignore_changes = [bandwidth, tags["kubernetes.reused.by.user"]]
   }
 }
 # ACK CCM owns the listener and backend groups. Do not declare them here.
 resource "alicloud_alidns_record" "public" {
-  for_each    = var.publish_dns ? toset(["raptor.rdev", "api.rdev", "admin.rdev"]) : toset([])
+  for_each    = !var.retire && var.publish_dns ? toset(["raptor.rdev", "api.rdev", "admin.rdev"]) : toset([])
   domain_name = "raptor-iap.top"
   rr          = each.key
   type        = "A"
-  value       = alicloud_slb_load_balancer.proxy.address
+  value       = alicloud_slb_load_balancer.proxy[0].address
   ttl         = 600
+}
+
+moved {
+  from = alicloud_slb_load_balancer.proxy
+  to   = alicloud_slb_load_balancer.proxy[0]
 }

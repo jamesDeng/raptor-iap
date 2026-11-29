@@ -1,14 +1,14 @@
 output "cluster_id" {
-  value = alicloud_cs_managed_kubernetes.cluster.id
+  value = try(alicloud_cs_managed_kubernetes.cluster[0].id, null)
 }
 output "database_id" {
-  value = alicloud_db_instance.platform.id
+  value = try(alicloud_db_instance.platform[0].id, null)
 }
 output "database_endpoint" {
-  value = alicloud_db_instance.platform.connection_string
+  value = try(alicloud_db_instance.platform[0].connection_string, null)
 }
 output "vpc_id" {
   value = alicloud_vpc.env.id
 }
 
-output "rrsa_metadata" { value = alicloud_cs_managed_kubernetes.cluster.rrsa_metadata }
+output "rrsa_metadata" { value = try(alicloud_cs_managed_kubernetes.cluster[0].rrsa_metadata, null) }
