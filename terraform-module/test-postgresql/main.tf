@@ -28,7 +28,7 @@ resource "alicloud_db_instance" "test" {
   ssl_action               = "Open"
   security_ips             = var.client_cidrs
   storage_auto_scale       = "Disable"
-  deletion_protection      = true
+  deletion_protection      = var.deletion_protection
   tags                     = { Project = "raptor-iap", Owner = "test-env-skills", env = var.env_code, db-code = coalesce(var.catalog_db_code, var.db_code) }
   depends_on               = [terraform_data.account_guard]
 }
