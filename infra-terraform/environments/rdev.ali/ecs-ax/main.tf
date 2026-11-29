@@ -1,6 +1,7 @@
 provider "alicloud" { region = "ap-southeast-1" }
 module "node" {
   source              = "../../../../terraform-module/ecs-ax"
+  deletion_protection = false
   ssh_public_key      = var.ssh_public_key
   admin_cidr          = var.admin_cidr
   gitops_state_bucket = "raptor-iap-tfstate-sg-200743"

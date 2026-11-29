@@ -6,3 +6,9 @@ variable "admin_cidr" {
     error_message = "Public SSH requires a single administrator IPv4 /32."
   }
 }
+
+variable "deletion_protection" {
+  description = "Keep protection enabled outside an approved retirement."
+  type        = bool
+  default     = true
+}
