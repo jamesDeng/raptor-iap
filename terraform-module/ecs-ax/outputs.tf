@@ -1,3 +1,3 @@
-output "instance_id" { value = alicloud_instance.node.id }
-output "public_ip" { value = alicloud_instance.node.public_ip }
-output "private_ip" { value = alicloud_instance.node.private_ip }
+output "instance_id" { value = try(alicloud_instance.node[0].id, null) }
+output "public_ip" { value = try(alicloud_instance.node[0].public_ip, null) }
+output "private_ip" { value = try(alicloud_instance.node[0].private_ip, null) }

@@ -41,6 +41,7 @@ resource "alicloud_ecs_key_pair" "node" {
   tags          = local.tags
 }
 resource "alicloud_instance" "node" {
+  count                      = var.retire ? 0 : 1
   instance_name              = "raptor-ecs-ax"
   host_name                  = "raptor-ecs-ax"
   image_id                   = "ubuntu_24_04_x64_20G_alibase_20260916.vhd"
@@ -56,5 +57,9 @@ resource "alicloud_instance" "node" {
   internet_max_bandwidth_out = 5
   deletion_protection        = var.deletion_protection
   tags                       = local.tags
-  lifecycle { prevent_destroy = true }
+}
+
+moved {
+  from = alicloud_instance.node
+  to   = alicloud_instance.node[0]
 }

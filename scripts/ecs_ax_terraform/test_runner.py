@@ -27,6 +27,18 @@ class AXRunnerContracts(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_plan(changed)
 
+    def test_retirement_requires_exact_unprotected_instance(self):
+        value = plan(actions=["delete"])
+        action = value["resource_changes"][0]["change"]
+        action["after"] = None
+        with self.assertRaises(ValueError):
+            check_plan(value)
+        action["before"]["deletion_protection"] = False
+        self.assertIn("Delete", check_plan(value))
+        action["before"]["id"] = "other-instance"
+        with self.assertRaises(ValueError):
+            check_plan(value)
+
     def test_protection_only_change_is_allowed(self):
         value = plan()
         action = value["resource_changes"][0]["change"]

@@ -12,3 +12,9 @@ variable "deletion_protection" {
   type        = bool
   default     = true
 }
+
+variable "retire" {
+  description = "Release only the backed-up rdev AX instance."
+  type        = bool
+  default     = false
+}
