@@ -81,3 +81,13 @@ variable "gitops_state_bucket" {
     error_message = "Valid existing state bucket required."
   }
 }
+
+variable "retired_gateway_group_id" {
+  description = "Existing group ID to retire while retaining the exact GitOps policy scope."
+  type        = string
+  default     = ""
+  validation {
+    condition     = var.retired_gateway_group_id == "" || can(regex("^[a-f0-9]{32}$", var.retired_gateway_group_id))
+    error_message = "Use the exact deployed API Gateway group ID for retirement."
+  }
+}
