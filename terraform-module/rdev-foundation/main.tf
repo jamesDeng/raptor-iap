@@ -35,7 +35,7 @@ resource "alicloud_nat_gateway" "outbound" {
   nat_type             = "Enhanced"
   payment_type         = "PayAsYouGo"
   internet_charge_type = "PayByLcu"
-  deletion_protection  = true
+  deletion_protection  = var.deletion_protection
   tags                 = local.tags
 }
 resource "alicloud_eip_address" "outbound" {
@@ -66,7 +66,7 @@ resource "alicloud_cs_managed_kubernetes" "cluster" {
   slb_internet_enabled           = false
   pod_cidr                       = "10.72.0.0/16"
   service_cidr                   = "10.73.0.0/16"
-  deletion_protection            = true
+  deletion_protection            = var.deletion_protection
   enable_rrsa                    = var.enable_rrsa
   skip_set_certificate_authority = true
   tags                           = local.tags
@@ -103,7 +103,7 @@ resource "alicloud_db_instance" "platform" {
   ssl_action               = "Open"
   security_ips             = ["10.70.1.0/24", "10.72.0.0/16"]
   storage_auto_scale       = "Disable"
-  deletion_protection      = true
+  deletion_protection      = var.deletion_protection
   tags = merge(local.tags, var.platform_database_code == "" ? {} : {
     env       = local.tags.Environment
     "db-code" = var.platform_database_code

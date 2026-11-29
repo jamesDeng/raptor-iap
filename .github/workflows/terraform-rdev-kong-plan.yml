@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'terraform-module/kong-ingress/**'
+      - 'terraform-module/rdev-foundation/**'
+      - 'infra-terraform/environments/rdev.ali/main.tf'
       - 'infra-terraform/environments/rdev.ali/kong.tf'
       - 'infra-terraform/environments/rdev.ali/kong.auto.tfvars'
       - 'scripts/gitops/runner.py'

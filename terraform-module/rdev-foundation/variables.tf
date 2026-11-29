@@ -23,3 +23,9 @@ variable "enable_rrsa" {
   type    = bool
   default = false
 }
+
+variable "deletion_protection" {
+  description = "Keep provider deletion protection enabled outside an approved retirement."
+  type        = bool
+  default     = true
+}
