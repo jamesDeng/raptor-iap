@@ -7,7 +7,7 @@ resource "alicloud_slb_load_balancer" "proxy" {
   instance_charge_type = "PayByCLCU"
   internet_charge_type = "PayByTraffic"
   payment_type         = "PayAsYouGo"
-  delete_protection    = "on"
+  delete_protection    = var.deletion_protection ? "on" : "off"
   tags = {
     Project     = "raptor-iap"
     Environment = "rdev.ali"
