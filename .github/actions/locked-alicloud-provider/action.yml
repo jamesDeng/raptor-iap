@@ -16,8 +16,8 @@ runs:
         mirror=$(mktemp -d "$RUNNER_TEMP/alicloud-provider.XXXXXX")
         mkdir -p "$mirror/$provider"
         curl --disable --proto '=https' --proto-redir '=https' --retry 3 --retry-max-time 60 \
-          --max-time 120 -fsSL -H 'Accept: application/octet-stream' \
-          'https://api.github.com/repos/aliyun/terraform-provider-alicloud/releases/assets/569860142' \
+          --max-time 120 -fsSL \
+          'https://github.com/aliyun/terraform-provider-alicloud/releases/download/v1.293.0/terraform-provider-alicloud_1.293.0_linux_amd64.zip' \
           -o "$mirror/$provider/$package"
         printf '%s  %s\n' "$checksum" "$mirror/$provider/$package" | sha256sum -c -
         cat > "$mirror/terraform.rc" <<EOF
