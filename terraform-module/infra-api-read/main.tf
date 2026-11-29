@@ -70,14 +70,15 @@ resource "alicloud_ram_role_policy_attachment" "invoke" {
   policy_type = "Custom"
 }
 resource "alicloud_api_gateway_group" "read" {
+  count       = var.retired_gateway_group_id == "" ? 1 : 0
   instance_id = var.gateway_instance_id
   depends_on  = [terraform_data.account_guard]
   name        = var.name
   description = "Authenticated Infra API read service"
 }
 resource "alicloud_api_gateway_api" "read" {
-  for_each    = local.routes
-  group_id    = alicloud_api_gateway_group.read.id
+  for_each    = var.retired_gateway_group_id == "" ? local.routes : {}
+  group_id    = alicloud_api_gateway_group.read[0].id
   name        = "${var.name}-${each.key}"
   description = "Read-only ${each.key}"
   auth_type   = "ANONYMOUS"
@@ -107,7 +108,8 @@ resource "alicloud_api_gateway_api" "read" {
 
 # MCP uses stateless JSON POST, retaining the existing protected FC backend.
 resource "alicloud_api_gateway_api" "mcp" {
-  group_id    = alicloud_api_gateway_group.read.id
+  count       = var.retired_gateway_group_id == "" ? 1 : 0
+  group_id    = alicloud_api_gateway_group.read[0].id
   name        = "${var.name}-mcp"
   description = "Authenticated read-only MCP"
   auth_type   = "ANONYMOUS"
@@ -137,7 +139,8 @@ resource "alicloud_api_gateway_api" "mcp" {
 
 # Restart uses the same signed backend and authenticated service boundary.
 resource "alicloud_api_gateway_api" "restart" {
-  group_id    = alicloud_api_gateway_group.read.id
+  count       = var.retired_gateway_group_id == "" ? 1 : 0
+  group_id    = alicloud_api_gateway_group.read[0].id
   name        = "${var.name}-restart"
   description = "Authenticated deployment restart"
   auth_type   = "ANONYMOUS"
@@ -163,4 +166,19 @@ resource "alicloud_api_gateway_api" "restart" {
   }
   stage_names = ["RELEASE"]
   depends_on  = [alicloud_ram_role_policy_attachment.invoke]
+}
+
+moved {
+  from = alicloud_api_gateway_group.read
+  to   = alicloud_api_gateway_group.read[0]
+}
+
+moved {
+  from = alicloud_api_gateway_api.mcp
+  to   = alicloud_api_gateway_api.mcp[0]
+}
+
+moved {
+  from = alicloud_api_gateway_api.restart
+  to   = alicloud_api_gateway_api.restart[0]
 }

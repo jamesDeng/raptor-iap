@@ -172,7 +172,7 @@ run "proxy_disabled_omits_resolver_reads" {
 run "infra_gitops_permission_owner" {
   command = plan
   override_resource {
-    target          = alicloud_api_gateway_group.read
+    target          = alicloud_api_gateway_group.read[0]
     override_during = plan
     values          = { id = "group-fixture" }
   }
@@ -197,7 +197,7 @@ run "infra_gitops_permission_owner" {
 }
 run "function_package_backup_is_scoped" {
   override_resource {
-    target          = alicloud_api_gateway_group.read
+    target          = alicloud_api_gateway_group.read[0]
     override_during = plan
     values          = { id = "group-fixture" }
   }
@@ -234,7 +234,7 @@ run "reviewed_function_release_is_scoped" {
     values          = { arn = "acs:ram::1234567890123456:role/raptor-read-test-invoke" }
   }
   override_resource {
-    target          = alicloud_api_gateway_group.read
+    target          = alicloud_api_gateway_group.read[0]
     override_during = plan
     values          = { id = "group-fixture" }
   }

@@ -21,8 +21,8 @@ locals {
 }
 # Reuse existing invocation role/group/function and preserve all old addresses.
 resource "alicloud_api_gateway_api" "proxy" {
-  for_each    = local.proxy_routes
-  group_id    = alicloud_api_gateway_group.read.id
+  for_each    = var.retired_gateway_group_id == "" ? local.proxy_routes : {}
+  group_id    = alicloud_api_gateway_group.read[0].id
   name        = "${var.name}-proxy-${each.key}"
   description = "Authenticated individual PgCat ${each.key} command"
   auth_type   = "ANONYMOUS"

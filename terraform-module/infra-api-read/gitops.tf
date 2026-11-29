@@ -4,7 +4,7 @@ locals {
   gitops_roles          = var.gitops_plan_role == "" ? {} : { plan = var.gitops_plan_role, apply = var.gitops_apply_role }
   component_policy_arns = [for name in ["${var.name}-read", "${var.name}-invoke", "${var.name}-gitops-plan", "${var.name}-gitops-apply", "${var.name}-package-backup"] : "acs:ram:*:${var.account_id}:policy/${name}"]
   component_role_arns   = [for name in concat(["${var.name}-read", "${var.name}-invoke"], values(local.gitops_roles)) : "acs:ram::${var.account_id}:role/${name}"]
-  component_group_arn   = "acs:apigateway:${var.region}:${var.account_id}:apigroup/${alicloud_api_gateway_group.read.id}"
+  component_group_arn   = "acs:apigateway:${var.region}:${var.account_id}:apigroup/${var.retired_gateway_group_id != "" ? var.retired_gateway_group_id : alicloud_api_gateway_group.read[0].id}"
 }
 resource "alicloud_ram_policy" "gitops" {
   for_each    = local.gitops_roles
