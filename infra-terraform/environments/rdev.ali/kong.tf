@@ -13,6 +13,7 @@ module "kong_ingress" {
   vswitch_id          = "vsw-t4nop9qf6v46gw2sa8l7d"
   publish_dns         = var.publish_kong_dns
   deletion_protection = false
+  retire              = true
   enable_plan_access  = true
   account_id          = var.account_id
   state_bucket        = "raptor-iap-tfstate-sg-200743"

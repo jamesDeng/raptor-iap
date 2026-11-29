@@ -13,19 +13,19 @@ run "bounded_foundation" {
     kubernetes_version = "1.34.1-aliyun.1"
   }
   assert {
-    condition     = alicloud_cs_managed_kubernetes.cluster.cluster_spec == "ack.standard" && alicloud_cs_managed_kubernetes.cluster.slb_internet_enabled == false
+    condition     = alicloud_cs_managed_kubernetes.cluster[0].cluster_spec == "ack.standard" && alicloud_cs_managed_kubernetes.cluster[0].slb_internet_enabled == false
     error_message = "Cluster must be Basic with private API access."
   }
   assert {
-    condition     = alicloud_cs_managed_kubernetes.cluster.skip_set_certificate_authority == true
+    condition     = alicloud_cs_managed_kubernetes.cluster[0].skip_set_certificate_authority == true
     error_message = "Environment state must not retain ACK client credentials."
   }
   assert {
-    condition     = alicloud_cs_kubernetes_node_pool.platform.desired_size == "1" && length(alicloud_cs_kubernetes_node_pool.platform.instance_types) == 1 && contains(alicloud_cs_kubernetes_node_pool.platform.instance_types, "ecs.e-c1m2.xlarge")
+    condition     = alicloud_cs_kubernetes_node_pool.platform[0].desired_size == "1" && length(alicloud_cs_kubernetes_node_pool.platform[0].instance_types) == 1 && contains(alicloud_cs_kubernetes_node_pool.platform[0].instance_types, "ecs.e-c1m2.xlarge")
     error_message = "One approved four-core worker only."
   }
   assert {
-    condition     = alicloud_db_instance.platform.instance_storage == 10 && alicloud_db_instance.platform.instance_type == "pg.n2e.1c.1m" && alicloud_db_instance.platform.storage_auto_scale == "Disable"
+    condition     = alicloud_db_instance.platform[0].instance_storage == 10 && alicloud_db_instance.platform[0].instance_type == "pg.n2e.1c.1m" && alicloud_db_instance.platform[0].storage_auto_scale == "Disable"
     error_message = "Database must match the reviewed small configuration."
   }
 }
@@ -89,7 +89,7 @@ run "rrsa_is_explicit" {
     kubernetes_version = "1.35.7-aliyun.1"
   }
   assert {
-    condition     = alicloud_cs_managed_kubernetes.cluster.enable_rrsa == true
+    condition     = alicloud_cs_managed_kubernetes.cluster[0].enable_rrsa == true
     error_message = "RRSA must be enabled through the existing foundation cluster owner."
   }
 }

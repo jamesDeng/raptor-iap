@@ -1,2 +1,2 @@
-output "load_balancer_id" { value = alicloud_slb_load_balancer.proxy.id }
-output "public_address" { value = alicloud_slb_load_balancer.proxy.address }
+output "load_balancer_id" { value = try(alicloud_slb_load_balancer.proxy[0].id, null) }
+output "public_address" { value = try(alicloud_slb_load_balancer.proxy[0].address, null) }

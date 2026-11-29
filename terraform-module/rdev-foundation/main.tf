@@ -29,6 +29,7 @@ resource "alicloud_vswitch" "database" {
   cidr_block   = "10.70.2.0/24"
 }
 resource "alicloud_nat_gateway" "outbound" {
+  count                = var.retire ? 0 : 1
   vpc_id               = alicloud_vpc.env.id
   vswitch_id           = alicloud_vswitch.workers.id
   nat_gateway_name     = "raptor-rdev-outbound"
@@ -39,6 +40,7 @@ resource "alicloud_nat_gateway" "outbound" {
   tags                 = local.tags
 }
 resource "alicloud_eip_address" "outbound" {
+  count                = var.retire ? 0 : 1
   address_name         = "raptor-rdev-outbound"
   payment_type         = "PayAsYouGo"
   internet_charge_type = "PayByTraffic"
@@ -46,17 +48,20 @@ resource "alicloud_eip_address" "outbound" {
   tags                 = local.tags
 }
 resource "alicloud_eip_association" "outbound" {
-  allocation_id = alicloud_eip_address.outbound.id
-  instance_id   = alicloud_nat_gateway.outbound.id
+  count         = var.retire ? 0 : 1
+  allocation_id = alicloud_eip_address.outbound[0].id
+  instance_id   = alicloud_nat_gateway.outbound[0].id
   instance_type = "Nat"
 }
 resource "alicloud_snat_entry" "workers" {
-  snat_table_id     = alicloud_nat_gateway.outbound.snat_table_ids
+  count             = var.retire ? 0 : 1
+  snat_table_id     = alicloud_nat_gateway.outbound[0].snat_table_ids
   source_vswitch_id = alicloud_vswitch.workers.id
-  snat_ip           = alicloud_eip_address.outbound.ip_address
+  snat_ip           = alicloud_eip_address.outbound[0].ip_address
   depends_on        = [alicloud_eip_association.outbound]
 }
 resource "alicloud_cs_managed_kubernetes" "cluster" {
+  count                          = var.retire ? 0 : 1
   name                           = "raptor-rdev"
   version                        = var.kubernetes_version
   cluster_spec                   = "ack.standard"
@@ -76,7 +81,8 @@ resource "alicloud_cs_managed_kubernetes" "cluster" {
   depends_on = [alicloud_snat_entry.workers]
 }
 resource "alicloud_cs_kubernetes_node_pool" "platform" {
-  cluster_id                 = alicloud_cs_managed_kubernetes.cluster.id
+  count                      = var.retire ? 0 : 1
+  cluster_id                 = alicloud_cs_managed_kubernetes.cluster[0].id
   node_pool_name             = "platform"
   vswitch_ids                = [alicloud_vswitch.workers.id]
   instance_types             = ["ecs.e-c1m2.xlarge"]
@@ -89,6 +95,7 @@ resource "alicloud_cs_kubernetes_node_pool" "platform" {
   tags                       = local.tags
 }
 resource "alicloud_db_instance" "platform" {
+  count                    = var.retire ? 0 : 1
   engine                   = "PostgreSQL"
   engine_version           = "14.0"
   category                 = "Basic"
@@ -108,4 +115,39 @@ resource "alicloud_db_instance" "platform" {
     env       = local.tags.Environment
     "db-code" = var.platform_database_code
   })
+}
+
+moved {
+  from = alicloud_nat_gateway.outbound
+  to   = alicloud_nat_gateway.outbound[0]
+}
+
+moved {
+  from = alicloud_eip_address.outbound
+  to   = alicloud_eip_address.outbound[0]
+}
+
+moved {
+  from = alicloud_eip_association.outbound
+  to   = alicloud_eip_association.outbound[0]
+}
+
+moved {
+  from = alicloud_snat_entry.workers
+  to   = alicloud_snat_entry.workers[0]
+}
+
+moved {
+  from = alicloud_cs_managed_kubernetes.cluster
+  to   = alicloud_cs_managed_kubernetes.cluster[0]
+}
+
+moved {
+  from = alicloud_cs_kubernetes_node_pool.platform
+  to   = alicloud_cs_kubernetes_node_pool.platform[0]
+}
+
+moved {
+  from = alicloud_db_instance.platform
+  to   = alicloud_db_instance.platform[0]
 }

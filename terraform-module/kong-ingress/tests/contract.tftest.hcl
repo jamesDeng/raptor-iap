@@ -7,7 +7,7 @@ run "dedicated_public_proxy" {
     vswitch_id = "vsw-t4nop9qf6v46gw2sa8l7d"
   }
   assert {
-    condition     = alicloud_slb_load_balancer.proxy.address_type == "internet" && alicloud_slb_load_balancer.proxy.instance_charge_type == "PayByCLCU"
+    condition     = alicloud_slb_load_balancer.proxy[0].address_type == "internet" && alicloud_slb_load_balancer.proxy[0].instance_charge_type == "PayByCLCU"
     error_message = "Dedicated public usage-billed CLB required."
   }
   assert {
