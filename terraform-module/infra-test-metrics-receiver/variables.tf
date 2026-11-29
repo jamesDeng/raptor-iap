@@ -55,3 +55,9 @@ variable "nlb_backend_cidrs" {
     error_message = "Explicit private NLB backend source subnets required."
   }
 }
+
+variable "deletion_protection" {
+  description = "Keep cloud deletion protection enabled outside an approved retirement."
+  type        = bool
+  default     = true
+}

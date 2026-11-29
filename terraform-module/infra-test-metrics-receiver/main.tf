@@ -58,7 +58,7 @@ resource "alicloud_nlb_load_balancer" "receiver" {
   payment_type                = "PayAsYouGo"
   vpc_id                      = var.vpc_id
   security_group_ids          = [alicloud_security_group.receiver.id]
-  deletion_protection_enabled = true
+  deletion_protection_enabled = var.deletion_protection
   tags                        = local.tags
   dynamic "zone_mappings" {
     for_each = var.nlb_zones

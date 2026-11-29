@@ -56,3 +56,9 @@ variable "catalog_db_code" {
     error_message = "Catalog association code must be a valid generated code."
   }
 }
+
+variable "deletion_protection" {
+  description = "Keep cloud deletion protection enabled outside an approved retirement."
+  type        = bool
+  default     = true
+}

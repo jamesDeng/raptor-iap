@@ -3,6 +3,7 @@
 module "metrics_receiver" {
   count                    = var.metrics_receiver_enabled ? 1 : 0
   source                   = "../../../terraform-module/infra-test-metrics-receiver"
+  deletion_protection      = false
   account_id               = var.account_id
   vpc_id                   = var.vpc_id
   nlb_zones                = [{ zone_id = "ap-southeast-1a", vswitch_id = var.proxy_worker_vswitch_id }, { zone_id = "ap-southeast-1b", vswitch_id = alicloud_vswitch.proxy_b.id }]
