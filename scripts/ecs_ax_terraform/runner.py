@@ -54,7 +54,16 @@ def check_plan(plan):
         return False
     row = changes[0]
     action = row.get("change", {})
-    if row.get("address") != ADDRESS or action.get("actions") != ["update"]:
+    if row.get("address") in {ADDRESS, f"{ADDRESS}[0]"} and action.get("actions") == ["delete"]:
+        before = action.get("before") or {}
+        if (
+            before.get("id") == INSTANCE
+            and before.get("deletion_protection") is False
+            and action.get("after") is None
+        ):
+            return "Delete the existing backed-up AX instance"
+        raise ValueError("AX retirement target is protected or has changed")
+    if row.get("address") not in {ADDRESS, f"{ADDRESS}[0]"} or action.get("actions") != ["update"]:
         raise ValueError("AX plan must update only the existing instance")
     before, after = action.get("before") or {}, action.get("after") or {}
     if before.get("id") != INSTANCE or after.get("id") != INSTANCE:
