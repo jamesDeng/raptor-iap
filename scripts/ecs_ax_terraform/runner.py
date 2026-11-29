@@ -59,6 +59,8 @@ def check_plan(plan):
     before, after = action.get("before") or {}, action.get("after") or {}
     if before.get("id") != INSTANCE or after.get("id") != INSTANCE:
         raise ValueError("AX instance identity changed")
+    if before.get("deletion_protection") is True and after == dict(before, deletion_protection=False):
+        return "Disable deletion protection on the existing AX instance"
     if {before.get("instance_type"), after.get("instance_type")} != SIZES:
         raise ValueError("Unexpected AX instance type transition")
     for field in (
@@ -76,7 +78,10 @@ def check_plan(plan):
 
 def comment(sha, changed):
     require_sha(sha)
-    action = "Update existing AX instance size in place" if changed else "No resource changes"
+    if isinstance(changed, str):
+        action = changed
+    else:
+        action = "Update existing AX instance size in place" if changed else "No resource changes"
     return (
         "<!-- raptor-ecs-ax-terraform-plan -->\n"
         f"Terraform AX plan for `{sha}`\n\n"

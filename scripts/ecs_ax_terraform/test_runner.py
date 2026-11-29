@@ -27,6 +27,15 @@ class AXRunnerContracts(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_plan(changed)
 
+    def test_protection_only_change_is_allowed(self):
+        value = plan()
+        action = value["resource_changes"][0]["change"]
+        action["after"] = dict(action["before"], deletion_protection=False)
+        self.assertIn("deletion protection", check_plan(value))
+        action["after"]["system_disk_size"] = 80
+        with self.assertRaises(ValueError):
+            check_plan(value)
+
     def test_reject_unrelated_resource_or_field_change(self):
         value = plan()
         value["resource_changes"][0]["change"]["after"]["system_disk_size"] = 80

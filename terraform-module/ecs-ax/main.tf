@@ -54,7 +54,7 @@ resource "alicloud_instance" "node" {
   system_disk_encrypted      = true
   internet_charge_type       = "PayByTraffic"
   internet_max_bandwidth_out = 5
-  deletion_protection        = true
+  deletion_protection        = var.deletion_protection
   tags                       = local.tags
   lifecycle { prevent_destroy = true }
 }
